@@ -51,6 +51,11 @@ import com.ivanovsky.passnotes.presentation.filepicker.FilePickerArgs
 import com.ivanovsky.passnotes.presentation.filepicker.FilePickerViewModel
 import com.ivanovsky.passnotes.presentation.filepicker.factory.FilePickerCellModelFactory
 import com.ivanovsky.passnotes.presentation.filepicker.factory.FilePickerCellViewModelFactory
+import com.ivanovsky.passnotes.presentation.gitLog.GitLogInteractor
+import com.ivanovsky.passnotes.presentation.gitLog.GitLogViewModel
+import com.ivanovsky.passnotes.presentation.gitLog.cells.GitLogCellFactory
+import com.ivanovsky.passnotes.presentation.gitLog.dialog.GitCommitDialogArgs
+import com.ivanovsky.passnotes.presentation.gitLog.dialog.GitCommitDialogViewModel
 import com.ivanovsky.passnotes.presentation.groupEditor.GroupEditorArgs
 import com.ivanovsky.passnotes.presentation.groupEditor.GroupEditorViewModel
 import com.ivanovsky.passnotes.presentation.groups.GroupsScreenArgs
@@ -178,6 +183,7 @@ object UiModule {
             single { DiffViewerInteractor(get(), get(), get(), get(), get(), get(), get()) }
             single { SetupOneTimePasswordInteractor() }
             single { HistoryInteractor(get(), get(), get()) }
+            single { GitLogInteractor(get(), get()) }
 
             // Autofill
             single { AutofillViewFactory(get(), get()) }
@@ -209,6 +215,8 @@ object UiModule {
             single { DiffViewerCellFactory(get(), get(), get()) }
 
             single { HistoryCellFactory(get(), get()) }
+
+            single { GitLogCellFactory(get()) }
 
             single { OptionDialogCellModelFactory(get()) }
             single { OptionDialogCellViewModelFactory(get()) }
@@ -340,6 +348,7 @@ object UiModule {
                 )
             }
             viewModel { DebugMenuViewModel(get(), get(), get(), get()) }
+            viewModel { GitLogViewModel(get(), get(), get(), get()) }
             viewModel { NewDatabaseViewModel(get(), get(), get(), get()) }
             factory { (args: SortAndViewDialogArgs) -> SortAndViewDialogViewModel(get(), args) }
             factory { (args: ResolveConflictDialogArgs) ->
@@ -381,6 +390,14 @@ object UiModule {
             }
             factory { (args: OptionDialogArgs) ->
                 OptionDialogViewModel(
+                    get(),
+                    get(),
+                    args
+                )
+            }
+            factory { (args: GitCommitDialogArgs) ->
+                GitCommitDialogViewModel(
+                    get(),
                     get(),
                     get(),
                     args

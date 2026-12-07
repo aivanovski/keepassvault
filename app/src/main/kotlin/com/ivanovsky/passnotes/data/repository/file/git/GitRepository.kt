@@ -9,6 +9,7 @@ import com.ivanovsky.passnotes.data.entity.OperationError.newNetworkIOError
 import com.ivanovsky.passnotes.data.entity.OperationError.newRemoteApiError
 import com.ivanovsky.passnotes.data.entity.OperationResult
 import com.ivanovsky.passnotes.data.entity.RemoteFileMetadata
+import com.ivanovsky.passnotes.data.repository.file.git.model.GitCommit
 import com.ivanovsky.passnotes.data.repository.file.git.model.SshKey
 import com.ivanovsky.passnotes.data.repository.file.git.model.VersionedFile
 import com.ivanovsky.passnotes.domain.entity.exception.Stacktrace
@@ -20,6 +21,7 @@ import com.ivanovsky.passnotes.util.InputOutputUtils
 import com.ivanovsky.passnotes.util.toOperationResult
 import com.jcraft.jsch.JSch
 import com.jcraft.jsch.Session
+import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.util.Date
@@ -28,16 +30,20 @@ import org.eclipse.jgit.api.RebaseResult
 import org.eclipse.jgit.api.ResetCommand
 import org.eclipse.jgit.api.TransportConfigCallback
 import org.eclipse.jgit.api.errors.TransportException
+import org.eclipse.jgit.diff.DiffEntry
 import org.eclipse.jgit.lib.BranchConfig
 import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.lib.PersonIdent
 import org.eclipse.jgit.lib.Ref
 import org.eclipse.jgit.revwalk.RevCommit
+import org.eclipse.jgit.revwalk.RevWalk
 import org.eclipse.jgit.transport.PushResult
 import org.eclipse.jgit.transport.RemoteRefUpdate
 import org.eclipse.jgit.transport.SshTransport
 import org.eclipse.jgit.transport.ssh.jsch.JschConfigSessionFactory
 import org.eclipse.jgit.transport.ssh.jsch.OpenSshConfig
+import org.eclipse.jgit.treewalk.CanonicalTreeParser
+import org.eclipse.jgit.treewalk.EmptyTreeIterator
 import org.eclipse.jgit.util.FS
 import timber.log.Timber
 
@@ -45,7 +51,7 @@ class GitRepository private constructor(
     private val sshKey: SshKey?,
     private val git: Git,
     val root: File
-) {
+) : Closeable {
 
     // TODO(improvement): Some operations may produce conflicts in local repository,
     //  they should be resolved then
@@ -86,11 +92,56 @@ class GitRepository private constructor(
         )
     }
 
-    fun getLog(numberOfCommits: Int): OperationResult<List<RevCommit>> =
+    fun getLog(): OperationResult<List<GitCommit>> =
         either {
             val log = execute { git.log().call() }.toEither().bind()
-            log.take(numberOfCommits)
+            log.map { commit -> commit.toGitCommit() }
         }.toOperationResult()
+
+    /**
+     * Returns paths of files changed by the commit. Merge commits are compared
+     * with the first parent, the initial commit is compared with an empty tree.
+     */
+    fun getChangedFiles(commitHash: String): OperationResult<List<String>> {
+        return execute {
+            val repository = git.repository
+
+            RevWalk(repository).use { walk ->
+                val commit = walk.parseCommit(ObjectId.fromString(commitHash))
+
+                repository.newObjectReader().use { reader ->
+                    val newTree = CanonicalTreeParser().apply {
+                        reset(reader, commit.tree)
+                    }
+
+                    val oldTree = if (commit.parentCount > 0) {
+                        val parent = walk.parseCommit(commit.getParent(0))
+                        CanonicalTreeParser().apply {
+                            reset(reader, parent.tree)
+                        }
+                    } else {
+                        EmptyTreeIterator()
+                    }
+
+                    git.diff()
+                        .setOldTree(oldTree)
+                        .setNewTree(newTree)
+                        .call()
+                        .map { entry ->
+                            if (entry.changeType == DiffEntry.ChangeType.DELETE) {
+                                entry.oldPath
+                            } else {
+                                entry.newPath
+                            }
+                        }
+                }
+            }
+        }
+    }
+
+    override fun close() {
+        git.close()
+    }
 
     fun isUpToDate(): OperationResult<Boolean> {
         val getLocalHeadId = getLocalHeadId()
@@ -317,6 +368,19 @@ class GitRepository private constructor(
                 .call()
         }
             .mapWithObject(Unit)
+    }
+
+    private fun RevCommit.toGitCommit(): GitCommit {
+        return GitCommit(
+            hash = name,
+            shortMessage = shortMessage,
+            fullMessage = fullMessage,
+            authorName = authorIdent.name,
+            authorEmail = authorIdent.emailAddress,
+            committerName = committerIdent.name,
+            committerEmail = committerIdent.emailAddress,
+            time = authorIdent.`when`
+        )
     }
 
     private fun PushResult.isSuccessful(): Boolean {

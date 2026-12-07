@@ -12,6 +12,7 @@ import com.ivanovsky.passnotes.R
 import com.ivanovsky.passnotes.data.ObserverBus
 import com.ivanovsky.passnotes.data.crypto.biometric.BiometricEncoder
 import com.ivanovsky.passnotes.data.entity.EncryptedDatabaseEntry
+import com.ivanovsky.passnotes.data.entity.FSType
 import com.ivanovsky.passnotes.data.entity.Group
 import com.ivanovsky.passnotes.data.entity.Note
 import com.ivanovsky.passnotes.data.entity.OperationError.MESSAGE_UID_IS_NULL
@@ -44,6 +45,7 @@ import com.ivanovsky.passnotes.extensions.mapError
 import com.ivanovsky.passnotes.extensions.mapWithObject
 import com.ivanovsky.passnotes.injection.GlobalInjector
 import com.ivanovsky.passnotes.presentation.ApplicationLaunchMode
+import com.ivanovsky.passnotes.presentation.Screens.GitLogScreen
 import com.ivanovsky.passnotes.presentation.Screens.GroupEditorScreen
 import com.ivanovsky.passnotes.presentation.Screens.MainSettingsScreen
 import com.ivanovsky.passnotes.presentation.Screens.NoteEditorScreen
@@ -584,6 +586,8 @@ class GroupsViewModel(
     }
 
     fun onSettingsButtonClicked() = router.navigateTo(MainSettingsScreen())
+
+    fun onGitLogButtonClicked() = router.navigateTo(GitLogScreen())
 
     fun onEnableBiometricUnlockButtonClicked() {
         if (!isBiometricUnlockAllowedForDatabase()) {
@@ -1225,6 +1229,10 @@ class GroupsViewModel(
                             add(GroupsMenuItem.SYNCHRONIZE)
                         }
 
+                        if (usedFile.fsAuthority.type == FSType.GIT) {
+                            add(GroupsMenuItem.GIT_LOG)
+                        }
+
                         add(GroupsMenuItem.VIEW_MODE)
                         add(GroupsMenuItem.SETTINGS)
                         add(GroupsMenuItem.EXPORT)
@@ -1297,6 +1305,7 @@ class GroupsViewModel(
         ADD_TEMPLATES(R.id.menu_add_templates),
         SETTINGS(R.id.menu_settings),
         SYNCHRONIZE(R.id.menu_synchronize),
+        GIT_LOG(R.id.menu_git_log),
         ENABLE_BIOMETRIC_UNLOCK(R.id.menu_enable_biometric_unlock),
         DISABLE_BIOMETRIC_UNLOCK(R.id.menu_disable_biometric_unlock),
         EXPORT(R.id.menu_export)

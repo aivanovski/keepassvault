@@ -29,6 +29,7 @@ import com.ivanovsky.passnotes.domain.usecases.UpdateNoteWithAutofillDataUseCase
 import com.ivanovsky.passnotes.domain.usecases.UpdateUsedFileUseCase
 import com.ivanovsky.passnotes.domain.usecases.diff.ApplyDiffUseCase
 import com.ivanovsky.passnotes.domain.usecases.diff.GetDiffUseCase
+import com.ivanovsky.passnotes.domain.usecases.git.GitLogUseCases
 import com.ivanovsky.passnotes.domain.usecases.history.GetHistoryUseCase
 import com.ivanovsky.passnotes.domain.usecases.test.GetTestCredentialsUseCase
 import com.ivanovsky.passnotes.domain.usecases.test.GetTestPasswordUseCase
@@ -70,5 +71,6 @@ object UseCaseModule {
             single { SetupRecycleBinUseCase(get(), get()) }
             single { ApplyDiffUseCase(get(), get()) }
             single { CleanUpFilesUseCase(get()) }
+            single { GitLogUseCases(get(), get(), get()) }
         }
 }

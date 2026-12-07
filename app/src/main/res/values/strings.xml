@@ -433,4 +433,14 @@
     <string name="go_to_issues">Go to issues</string>
     <string name="show_stacktrace">...Show stacktrace...</string>
 
+    <!-- Git Log screen -->
+    <string name="git_log">Git Log</string>
+    <string name="no_commits">No commits</string>
+    <string name="commit">Commit</string>
+    <string name="author">Author</string>
+    <string name="committer">Committer</string>
+    <string name="date">Date</string>
+    <string name="changed_files">Changed files</string>
+    <string name="copy_hash">Copy hash</string>
+
 </resources>

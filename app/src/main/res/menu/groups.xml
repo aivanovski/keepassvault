@@ -20,6 +20,11 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/menu_git_log"
+        android:title="@string/git_log"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/menu_enable_biometric_unlock"
         android:title="@string/enable_biometric_unlock"
         app:showAsAction="never" />

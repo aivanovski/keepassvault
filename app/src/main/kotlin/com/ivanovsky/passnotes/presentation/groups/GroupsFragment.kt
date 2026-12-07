@@ -404,6 +404,7 @@ class GroupsFragment : BaseFragment(), PermissionRequestResultReceiver {
             android.R.id.home to { vm -> vm.navigateBack() },
             R.id.menu_lock to { vm -> vm.onLockButtonClicked() },
             R.id.menu_synchronize to { vm -> vm.onSynchronizeButtonClicked() },
+            R.id.menu_git_log to { vm -> vm.onGitLogButtonClicked() },
             R.id.menu_add_templates to { vm -> vm.onAddTemplatesClicked() },
             R.id.menu_search to { vm -> vm.onSearchButtonClicked() },
             R.id.menu_settings to { vm -> vm.onSettingsButtonClicked() },

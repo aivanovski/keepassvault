@@ -11,6 +11,7 @@ import com.ivanovsky.passnotes.presentation.enterDbCredentials.EnterDbCredential
 import com.ivanovsky.passnotes.presentation.enterDbCredentials.EnterDbCredentialsScreenArgs
 import com.ivanovsky.passnotes.presentation.filepicker.FilePickerArgs
 import com.ivanovsky.passnotes.presentation.filepicker.FilePickerFragment
+import com.ivanovsky.passnotes.presentation.gitLog.GitLogFragment
 import com.ivanovsky.passnotes.presentation.groupEditor.GroupEditorArgs
 import com.ivanovsky.passnotes.presentation.groupEditor.GroupEditorFragment
 import com.ivanovsky.passnotes.presentation.groups.GroupsFragment
@@ -171,6 +172,12 @@ object Screens {
     class DiffViewerScreen(private val args: DiffViewerScreenArgs) : FragmentScreen {
         override fun createFragment(factory: FragmentFactory) =
             DiffViewerFragment.newInstance(args)
+    }
+
+    // Git
+    class GitLogScreen : FragmentScreen {
+        override fun createFragment(factory: FragmentFactory) =
+            GitLogFragment.newInstance()
     }
 
     // Debug

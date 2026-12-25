@@ -158,6 +158,11 @@ fun setInputLines(editText: EditText, inputLines: TextInputLines?) {
             editText.minLines = 1
             editText.maxLines = 5
         }
+
+        TextInputLines.UNLIMITED_LINES -> {
+            editText.minLines = 1
+            editText.maxLines = Int.MAX_VALUE
+        }
     }
 }
 

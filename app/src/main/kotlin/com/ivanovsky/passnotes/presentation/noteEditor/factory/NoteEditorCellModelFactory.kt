@@ -17,6 +17,7 @@ import com.ivanovsky.passnotes.presentation.core.model.SpaceCellModel
 import com.ivanovsky.passnotes.presentation.core.widget.entity.SecretInputType
 import com.ivanovsky.passnotes.presentation.core.widget.entity.TextInputLines.MULTIPLE_LINES
 import com.ivanovsky.passnotes.presentation.core.widget.entity.TextInputLines.SINGLE_LINE
+import com.ivanovsky.passnotes.presentation.core.widget.entity.TextInputLines.UNLIMITED_LINES
 import com.ivanovsky.passnotes.presentation.core.widget.entity.TextInputType
 import com.ivanovsky.passnotes.presentation.noteEditor.NoteEditorViewModel.CellId
 import com.ivanovsky.passnotes.presentation.noteEditor.cells.model.AttachmentCellModel
@@ -456,7 +457,7 @@ class NoteEditorCellModelFactory(
             name = resourceProvider.getString(R.string.notes),
             value = notes,
             textInputType = TextInputType.TEXT_CAP_SENTENCES,
-            inputLines = MULTIPLE_LINES,
+            inputLines = UNLIMITED_LINES,
             isAllowEmpty = true,
             propertyType = PropertyType.NOTES,
             propertyName = PropertyType.NOTES.propertyName

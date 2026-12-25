@@ -318,6 +318,12 @@ class MaterialEditText(
                 binding.textInput.maxLines = 25
             }
 
+            TextInputLines.UNLIMITED_LINES -> {
+                binding.textInput.isSingleLine = false
+                binding.textInput.minLines = 1
+                binding.textInput.maxLines = Int.MAX_VALUE
+            }
+
             else -> {}
         }
         setTextVisibleInternal(isTextVisible)

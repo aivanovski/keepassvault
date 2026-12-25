@@ -24,6 +24,8 @@ import com.thegrizzlylabs.sardineandroid.DavResource
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.net.URI
+import java.net.URISyntaxException
 import java.util.concurrent.atomic.AtomicBoolean
 import timber.log.Timber
 
@@ -64,13 +66,6 @@ class WebDavClient(
 
         val files = filesResult.getOrThrow()
             .excludeByPath(dir.path)
-            .let { files ->
-                if (dir.isRoot && dir.path != ROOT_PATH) {
-                    files.removePathPrefix(dir.path)
-                } else {
-                    files
-                }
-            }
 
         return OperationResult.success(files)
     }
@@ -287,15 +282,49 @@ class WebDavClient(
     }
 
     private fun formatUrl(path: String): String {
+        val serverUrl = getServerUrl()
         return if (fsAuthority.isBrowsable) {
-            getServerUrl() + path
+            when {
+                path.isEmpty() || path == ROOT_PATH -> serverUrl
+                path.startsWith(FileUtils.SEPARATOR) -> serverUrl + path
+                else -> serverUrl + FileUtils.SEPARATOR + path
+            }
         } else {
-            getServerUrl()
+            serverUrl
         }
     }
 
     private fun getServerUrl(): String {
-        return fsAuthority.credentials?.getUrl() ?: throw IllegalStateException()
+        val url = fsAuthority.credentials?.getUrl() ?: throw IllegalStateException()
+        return url.trimEnd('/')
+    }
+
+    private fun getServerBasePath(): String {
+        val serverUrl = getServerUrl()
+        val rawPath = try {
+            URI(serverUrl).rawPath.orEmpty()
+        } catch (exception: URISyntaxException) {
+            Timber.d(exception)
+            EMPTY
+        }
+        return rawPath.trimEnd('/')
+    }
+
+    private fun toRelativePath(fullPath: String): String {
+        if (!fsAuthority.isBrowsable) {
+            return fullPath
+        }
+
+        val basePath = getServerBasePath()
+        if (basePath.isEmpty()) {
+            return fullPath
+        }
+
+        return when {
+            fullPath == basePath -> ROOT_PATH
+            fullPath.startsWith(basePath + FileUtils.SEPARATOR) -> fullPath.removePrefix(basePath)
+            else -> fullPath
+        }
     }
 
     private fun List<DavResource>.toFileDescriptors(): List<FileDescriptor> {
@@ -308,27 +337,14 @@ class WebDavClient(
         return this.filter { file -> file.path != excludePath }
     }
 
-    private fun List<FileDescriptor>.removePathPrefix(
-        prefix: String
-    ): List<FileDescriptor> {
-        return this.map { file ->
-            file.removePathPrefix(prefix)
-        }
-    }
-
-    private fun FileDescriptor.removePathPrefix(
-        prefix: String
-    ): FileDescriptor {
-        return copy(path = path.removePrefix(prefix))
-    }
-
     private fun DavResource.toFileDescriptor(): FileDescriptor {
-        val path = FileUtils.removeSeparatorIfNeed(href.toString())
+        val fullPath = FileUtils.removeSeparatorIfNeed(href.rawPath ?: href.toString())
+        val path = toRelativePath(fullPath)
         return FileDescriptor(
             fsAuthority = fsAuthority,
             path = path,
-            uid = path,
-            name = FileUtils.getFileNameFromPath(path),
+            uid = fullPath,
+            name = FileUtils.getFileNameFromPath(fullPath),
             isDirectory = isDirectory,
             isRoot = (path == ROOT_PATH),
             modified = modified?.time
